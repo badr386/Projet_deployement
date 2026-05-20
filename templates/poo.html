@@ -1,0 +1,507 @@
+{% extends 'base.html' %}
+{% block title %}Programmation Orientée Objet Python | PyLearn{% endblock %}
+{% block extra_css %}
+<style>
+.page-hero {
+    background: linear-gradient(135deg, rgba(67,233,123,0.12) 0%, transparent 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 2rem 3rem; text-align: center;
+}
+.page-hero h1 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1rem; }
+.page-hero h1 em { font-style:normal; color: #43e97b; }
+.page-hero p { color:var(--muted); max-width:640px; margin:0 auto; font-size:1.05rem; }
+.content-wrapper { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+.toc { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:1.5rem; margin-bottom:3rem; }
+.toc h4 { font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.toc ol { padding-left:1.5rem; }
+.toc li { margin:0.4rem 0; }
+.toc a { color:var(--accent3); text-decoration:none; font-size:0.9rem; }
+.toc a:hover { text-decoration:underline; }
+.section { margin-top:4rem; }
+.section h2 { font-size:1.8rem; margin-bottom:0.5rem; padding-top:1rem; }
+.section h3 { font-size:1.2rem; margin:2rem 0 0.75rem; font-family:'Syne',sans-serif; }
+.pillars { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:1rem; margin:1.5rem 0; }
+.pillar { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:1.25rem; text-align:center; border-top:3px solid var(--col); }
+.pillar .icon { font-size:2rem; }
+.pillar h4 { font-family:'Syne',sans-serif; font-size:0.9rem; margin:0.5rem 0 0.3rem; color:var(--col); }
+.pillar p { font-size:0.78rem; color:var(--muted); margin:0; }
+.method-table { width:100%; border-collapse:collapse; margin:1.5rem 0; font-size:0.85rem; }
+.method-table th { background:rgba(67,233,123,0.1); color:#43e97b; padding:0.75rem 1rem; text-align:left; border-bottom:1px solid var(--border); font-family:'DM Mono',monospace; }
+.method-table td { padding:0.7rem 1rem; border-bottom:1px solid rgba(42,42,58,0.5); }
+.method-table td:first-child { font-family:'DM Mono',monospace; color:#60a5fa; font-size:0.8rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <span class="section-tag" style="justify-content:center; display:flex; color:#43e97b;">🧩 Documentation Complète</span>
+    <h1>Programmation <em>Orientée Objet</em></h1>
+    <p>Maîtrisez les classes, l'héritage, l'encapsulation, le polymorphisme et les méthodes spéciales Python — avec des exemples concrets et détaillés.</p>
+</div>
+
+<div class="content-wrapper">
+    <div class="toc">
+        <h4>📚 Table des Matières</h4>
+        <ol>
+            <li><a href="#concepts">Concepts fondamentaux</a></li>
+            <li><a href="#classes">Classes et Objets</a></li>
+            <li><a href="#attributs">Attributs et Méthodes</a></li>
+            <li><a href="#encapsulation">Encapsulation</a></li>
+            <li><a href="#heritage">Héritage</a></li>
+            <li><a href="#polymorphisme">Polymorphisme</a></li>
+            <li><a href="#special">Méthodes Spéciales (Dunder)</a></li>
+            <li><a href="#abstraction">Classes Abstraites</a></li>
+            <li><a href="#exemple-complet">Exemple Complet</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. CONCEPTS -->
+    <section class="section" id="concepts">
+        <span class="section-tag">01</span>
+        <h2>Les 4 Piliers de la POO</h2>
+        <p>La programmation orientée objet repose sur quatre concepts fondamentaux :</p>
+        <div class="pillars">
+            <div class="pillar" style="--col:#6c63ff;">
+                <div class="icon">🧱</div>
+                <h4>Encapsulation</h4>
+                <p>Regrouper données et méthodes, protéger l'état interne</p>
+            </div>
+            <div class="pillar" style="--col:#43e97b;">
+                <div class="icon">🧬</div>
+                <h4>Héritage</h4>
+                <p>Une classe enfant hérite des attributs et méthodes du parent</p>
+            </div>
+            <div class="pillar" style="--col:#fb923c;">
+                <div class="icon">🎭</div>
+                <h4>Polymorphisme</h4>
+                <p>Même interface, comportements différents selon le type</p>
+            </div>
+            <div class="pillar" style="--col:#60a5fa;">
+                <div class="icon">🔭</div>
+                <h4>Abstraction</h4>
+                <p>Cacher la complexité, exposer uniquement l'essentiel</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. CLASSES ET OBJETS -->
+    <section class="section" id="classes">
+        <span class="section-tag">02</span>
+        <h2>Classes et Objets</h2>
+        <p>Une <strong>classe</strong> est un plan (template) qui définit la structure. Un <strong>objet</strong> est une instance concrète de cette classe.</p>
+
+        <h3>Définir une classe :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="str">"""Représente un animal générique."""</span>
+
+    <span class="cm"># Attribut de classe (partagé par toutes les instances)</span>
+    nb_animaux = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom, espece):
+        <span class="cm"># Attributs d'instance (propres à chaque objet)</span>
+        self.nom = nom
+        self.espece = espece
+        <span class="cls">Animal</span>.nb_animaux += <span class="num">1</span>
+
+    <span class="kw">def</span> <span class="fn">parler</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self.nom} fait un bruit"</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="str">f"Animal({self.nom}, {self.espece})"</span></pre>
+
+        <h3>Créer et utiliser des objets :</h3>
+        <pre data-lang="python"><span class="cm"># Création d'instances</span>
+chat = <span class="cls">Animal</span>(<span class="str">"Felix"</span>, <span class="str">"chat"</span>)
+chien = <span class="cls">Animal</span>(<span class="str">"Rex"</span>, <span class="str">"chien"</span>)
+
+<span class="cm"># Accès aux attributs</span>
+<span class="fn">print</span>(chat.nom)     <span class="cm"># Felix</span>
+<span class="fn">print</span>(chien.espece)  <span class="cm"># chien</span>
+
+<span class="cm"># Appel de méthodes</span>
+<span class="fn">print</span>(chat.<span class="fn">parler</span>())  <span class="cm"># Felix fait un bruit</span>
+
+<span class="cm"># Attribut de classe</span>
+<span class="fn">print</span>(<span class="cls">Animal</span>.nb_animaux)  <span class="cm"># 2</span>
+
+<span class="cm"># Représentation</span>
+<span class="fn">print</span>(chat)  <span class="cm"># Animal(Felix, chat)</span></pre>
+    </section>
+
+    <!-- 3. ATTRIBUTS ET MÉTHODES -->
+    <section class="section" id="attributs">
+        <span class="section-tag">03</span>
+        <h2>Attributs et Méthodes</h2>
+
+        <h3>Types d'attributs :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Compteur</span>:
+    <span class="cm"># Attribut de CLASSE — partagé par toutes les instances</span>
+    total = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom):
+        <span class="cm"># Attribut d'INSTANCE — unique à chaque objet</span>
+        self.nom = nom
+        self.valeur = <span class="num">0</span>
+        <span class="cls">Compteur</span>.total += <span class="num">1</span>
+
+c1 = <span class="cls">Compteur</span>(<span class="str">"A"</span>)
+c2 = <span class="cls">Compteur</span>(<span class="str">"B"</span>)
+<span class="fn">print</span>(<span class="cls">Compteur</span>.total)  <span class="cm"># 2 — partagé</span>
+<span class="fn">print</span>(c1.valeur)        <span class="cm"># 0 — propre à c1</span></pre>
+
+        <h3>Types de méthodes :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Exemple</span>:
+    classe_var = <span class="str">"je suis de la classe"</span>
+
+    <span class="kw">def</span> <span class="fn">methode_instance</span>(self):
+        <span class="str">"""Méthode normale — reçoit self (l'instance)."""</span>
+        <span class="kw">return</span> <span class="str">f"Instance méthode: {self.classe_var}"</span>
+
+    @<span class="fn">classmethod</span>
+    <span class="kw">def</span> <span class="fn">methode_classe</span>(cls):
+        <span class="str">"""Méthode de classe — reçoit cls (la classe elle-même)."""</span>
+        <span class="kw">return</span> <span class="str">f"Classe méthode: {cls.classe_var}"</span>
+
+    @<span class="fn">staticmethod</span>
+    <span class="kw">def</span> <span class="fn">methode_statique</span>(x, y):
+        <span class="str">"""Méthode statique — ni self ni cls. Utilitaire pur."""</span>
+        <span class="kw">return</span> x + y
+
+obj = <span class="cls">Exemple</span>()
+<span class="fn">print</span>(obj.<span class="fn">methode_instance</span>())      <span class="cm"># Instance méthode: je suis de la classe</span>
+<span class="fn">print</span>(<span class="cls">Exemple</span>.<span class="fn">methode_classe</span>())    <span class="cm"># Classe méthode: je suis de la classe</span>
+<span class="fn">print</span>(<span class="cls">Exemple</span>.<span class="fn">methode_statique</span>(<span class="num">3</span>, <span class="num">4</span>)) <span class="cm"># 7</span></pre>
+    </section>
+
+    <!-- 4. ENCAPSULATION -->
+    <section class="section" id="encapsulation">
+        <span class="section-tag">04</span>
+        <h2>Encapsulation</h2>
+        <p>L'encapsulation protège l'état interne d'un objet. Python utilise des conventions de nommage pour signaler la visibilité.</p>
+
+        <table class="method-table">
+            <tr><th>Nommage</th><th>Visibilité</th><th>Usage</th></tr>
+            <tr><td>nom</td><td>Public</td><td>Accessible partout</td></tr>
+            <tr><td>_nom</td><td>Protégé (convention)</td><td>Usage interne recommandé</td></tr>
+            <tr><td>__nom</td><td>Privé (name mangling)</td><td>Renommé en _Classe__nom</td></tr>
+        </table>
+
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">CompteBancaire</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, proprietaire, solde_initial):
+        self.proprietaire = proprietaire    <span class="cm"># public</span>
+        self._historique = []               <span class="cm"># protégé</span>
+        self.__solde = solde_initial        <span class="cm"># privé</span>
+
+    @<span class="fn">property</span>
+    <span class="kw">def</span> <span class="fn">solde</span>(self):
+        <span class="str">"""Getter — accès contrôlé au solde."""</span>
+        <span class="kw">return</span> self.__solde
+
+    <span class="kw">def</span> <span class="fn">deposer</span>(self, montant):
+        <span class="kw">if</span> montant &lt;= <span class="num">0</span>:
+            <span class="kw">raise</span> ValueError(<span class="str">"Le montant doit être positif"</span>)
+        self.__solde += montant
+        self._historique.<span class="fn">append</span>(<span class="str">f"+{montant}€"</span>)
+
+    <span class="kw">def</span> <span class="fn">retirer</span>(self, montant):
+        <span class="kw">if</span> montant &gt; self.__solde:
+            <span class="kw">raise</span> ValueError(<span class="str">"Solde insuffisant"</span>)
+        self.__solde -= montant
+        self._historique.<span class="fn">append</span>(<span class="str">f"-{montant}€"</span>)
+
+compte = <span class="cls">CompteBancaire</span>(<span class="str">"Alice"</span>, <span class="num">1000</span>)
+compte.<span class="fn">deposer</span>(<span class="num">500</span>)
+<span class="fn">print</span>(compte.solde)        <span class="cm"># 1500 (via property)</span>
+<span class="fn">print</span>(compte._historique)  <span class="cm"># ['+500€']</span>
+<span class="cm"># compte.__solde → AttributeError (privé !)</span></pre>
+    </section>
+
+    <!-- 5. HÉRITAGE -->
+    <section class="section" id="heritage">
+        <span class="section-tag">05</span>
+        <h2>Héritage</h2>
+        <p>L'héritage permet à une classe enfant de réutiliser le code d'une classe parent, et de le spécialiser.</p>
+
+        <h3>Héritage simple :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom, age):
+        self.nom = nom
+        self.age = age
+
+    <span class="kw">def</span> <span class="fn">parler</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self.nom} fait un bruit"</span>
+
+    <span class="kw">def</span> <span class="fn">info</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self.nom}, {self.age} ans"</span>
+
+<span class="kw">class</span> <span class="cls">Chien</span>(<span class="cls">Animal</span>):  <span class="cm"># hérite de Animal</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom, age, race):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(nom, age)  <span class="cm"># appelle __init__ du parent</span>
+        self.race = race
+
+    <span class="kw">def</span> <span class="fn">parler</span>(self):  <span class="cm"># redéfinit la méthode parent</span>
+        <span class="kw">return</span> <span class="str">f"{self.nom} aboie : Woof !"</span>
+
+    <span class="kw">def</span> <span class="fn">fetch</span>(self):  <span class="cm"># méthode propre à Chien</span>
+        <span class="kw">return</span> <span class="str">f"{self.nom} rapporte la balle !"</span>
+
+<span class="kw">class</span> <span class="cls">Chat</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> <span class="fn">parler</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self.nom} miaule : Miaou !"</span>
+
+rex = <span class="cls">Chien</span>(<span class="str">"Rex"</span>, <span class="num">3</span>, <span class="str">"Berger"</span>)
+felix = <span class="cls">Chat</span>(<span class="str">"Felix"</span>, <span class="num">5</span>)
+
+<span class="fn">print</span>(rex.<span class="fn">parler</span>())   <span class="cm"># Rex aboie : Woof ! (redéfini)</span>
+<span class="fn">print</span>(rex.<span class="fn">info</span>())     <span class="cm"># Rex, 3 ans (hérité)</span>
+<span class="fn">print</span>(rex.<span class="fn">fetch</span>())    <span class="cm"># Rex rapporte la balle !</span>
+<span class="fn">print</span>(felix.<span class="fn">parler</span>()) <span class="cm"># Felix miaule : Miaou !</span>
+
+<span class="cm"># Vérification de l'héritage</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(rex, <span class="cls">Chien</span>))   <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(rex, <span class="cls">Animal</span>))  <span class="cm"># True (héritage !)</span>
+<span class="fn">print</span>(<span class="fn">issubclass</span>(<span class="cls">Chien</span>, <span class="cls">Animal</span>)) <span class="cm"># True</span></pre>
+
+        <h3>Héritage multiple :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Volant</span>:
+    <span class="kw">def</span> <span class="fn">voler</span>(self):
+        <span class="kw">return</span> <span class="str">"Je vole !"</span>
+
+<span class="kw">class</span> <span class="cls">Nageur</span>:
+    <span class="kw">def</span> <span class="fn">nager</span>(self):
+        <span class="kw">return</span> <span class="str">"Je nage !"</span>
+
+<span class="kw">class</span> <span class="cls">Canard</span>(<span class="cls">Animal</span>, <span class="cls">Volant</span>, <span class="cls">Nageur</span>):
+    <span class="kw">def</span> <span class="fn">parler</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self.nom} fait Coin-coin !"</span>
+
+donald = <span class="cls">Canard</span>(<span class="str">"Donald"</span>, <span class="num">2</span>)
+<span class="fn">print</span>(donald.<span class="fn">voler</span>())   <span class="cm"># Je vole !</span>
+<span class="fn">print</span>(donald.<span class="fn">nager</span>())   <span class="cm"># Je nage !</span>
+<span class="fn">print</span>(donald.<span class="fn">parler</span>())  <span class="cm"># Donald fait Coin-coin !</span></pre>
+    </section>
+
+    <!-- 6. POLYMORPHISME -->
+    <section class="section" id="polymorphisme">
+        <span class="section-tag">06</span>
+        <h2>Polymorphisme</h2>
+        <p>Le polymorphisme permet d'utiliser la même interface pour des objets de types différents. Python l'implémente via le <strong>duck typing</strong> ("si ça marche comme un canard, c'est un canard").</p>
+
+        <h3>Polymorphisme par méthode :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Forme</span>:
+    <span class="kw">def</span> <span class="fn">aire</span>(self):
+        <span class="kw">raise</span> NotImplementedError(<span class="str">"Implémenter dans la sous-classe"</span>)
+
+    <span class="kw">def</span> <span class="fn">perimetre</span>(self):
+        <span class="kw">raise</span> NotImplementedError
+
+<span class="kw">class</span> <span class="cls">Rectangle</span>(<span class="cls">Forme</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, l, h):
+        self.l, self.h = l, h
+    <span class="kw">def</span> <span class="fn">aire</span>(self):        <span class="kw">return</span> self.l * self.h
+    <span class="kw">def</span> <span class="fn">perimetre</span>(self):  <span class="kw">return</span> <span class="num">2</span> * (self.l + self.h)
+
+<span class="kw">class</span> <span class="cls">Cercle</span>(<span class="cls">Forme</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, r):
+        self.r = r
+    <span class="kw">def</span> <span class="fn">aire</span>(self):        <span class="kw">return</span> <span class="num">3.14159</span> * self.r ** <span class="num">2</span>
+    <span class="kw">def</span> <span class="fn">perimetre</span>(self):  <span class="kw">return</span> <span class="num">2</span> * <span class="num">3.14159</span> * self.r
+
+<span class="cm"># Polymorphisme en action — même code pour tous les types</span>
+formes = [<span class="cls">Rectangle</span>(<span class="num">4</span>, <span class="num">6</span>), <span class="cls">Cercle</span>(<span class="num">5</span>), <span class="cls">Rectangle</span>(<span class="num">3</span>, <span class="num">3</span>)]
+
+<span class="kw">for</span> forme <span class="kw">in</span> formes:
+    <span class="fn">print</span>(<span class="str">f"{type(forme).__name__}: aire={forme.aire():.2f}"</span>)
+<span class="cm"># Rectangle: aire=24.00</span>
+<span class="cm"># Cercle: aire=78.54</span>
+<span class="cm"># Rectangle: aire=9.00</span></pre>
+    </section>
+
+    <!-- 7. MÉTHODES SPÉCIALES -->
+    <section class="section" id="special">
+        <span class="section-tag">07</span>
+        <h2>Méthodes Spéciales (Dunder)</h2>
+        <p>Les méthodes <strong>"dunder"</strong> (double underscore) permettent de définir le comportement des opérateurs et des fonctions built-in pour vos classes.</p>
+
+        <table class="method-table">
+            <tr><th>Méthode</th><th>Déclenchée par</th><th>Description</th></tr>
+            <tr><td>__init__</td><td>ClassName()</td><td>Constructeur — initialisation</td></tr>
+            <tr><td>__str__</td><td>print(obj), str(obj)</td><td>Représentation lisible</td></tr>
+            <tr><td>__repr__</td><td>repr(obj)</td><td>Représentation officielle</td></tr>
+            <tr><td>__len__</td><td>len(obj)</td><td>Longueur</td></tr>
+            <tr><td>__add__</td><td>obj1 + obj2</td><td>Addition</td></tr>
+            <tr><td>__eq__</td><td>obj1 == obj2</td><td>Égalité</td></tr>
+            <tr><td>__lt__</td><td>obj1 < obj2</td><td>Comparaison inférieur</td></tr>
+            <tr><td>__getitem__</td><td>obj[key]</td><td>Accès par index/clé</td></tr>
+            <tr><td>__contains__</td><td>x in obj</td><td>Appartenance</td></tr>
+            <tr><td>__del__</td><td>del obj</td><td>Destructeur</td></tr>
+        </table>
+
+        <h3>Exemple — Classe Vecteur complète :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">Vecteur</span>:
+    <span class="str">"""Vecteur 2D avec opérations mathématiques."""</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, x, y):
+        self.x = x
+        self.y = y
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="str">f"Vecteur({self.x}, {self.y})"</span>
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self):
+        <span class="kw">return</span> <span class="str">f"Vecteur(x={self.x}, y={self.y})"</span>
+
+    <span class="kw">def</span> <span class="fn">__add__</span>(self, other):
+        <span class="kw">return</span> <span class="cls">Vecteur</span>(self.x + other.x, self.y + other.y)
+
+    <span class="kw">def</span> <span class="fn">__sub__</span>(self, other):
+        <span class="kw">return</span> <span class="cls">Vecteur</span>(self.x - other.x, self.y - other.y)
+
+    <span class="kw">def</span> <span class="fn">__mul__</span>(self, scalaire):
+        <span class="kw">return</span> <span class="cls">Vecteur</span>(self.x * scalaire, self.y * scalaire)
+
+    <span class="kw">def</span> <span class="fn">__eq__</span>(self, other):
+        <span class="kw">return</span> self.x == other.x <span class="kw">and</span> self.y == other.y
+
+    <span class="kw">def</span> <span class="fn">__abs__</span>(self):
+        <span class="kw">return</span> (self.x**<span class="num">2</span> + self.y**<span class="num">2</span>) ** <span class="num">0.5</span>
+
+<span class="cm"># Utilisation</span>
+v1 = <span class="cls">Vecteur</span>(<span class="num">3</span>, <span class="num">4</span>)
+v2 = <span class="cls">Vecteur</span>(<span class="num">1</span>, <span class="num">2</span>)
+
+<span class="fn">print</span>(v1 + v2)    <span class="cm"># Vecteur(4, 6)</span>
+<span class="fn">print</span>(v1 - v2)    <span class="cm"># Vecteur(2, 2)</span>
+<span class="fn">print</span>(v1 * <span class="num">3</span>)     <span class="cm"># Vecteur(9, 12)</span>
+<span class="fn">print</span>(<span class="fn">abs</span>(v1))    <span class="cm"># 5.0 (norme)</span>
+<span class="fn">print</span>(v1 == v2)   <span class="cm"># False</span></pre>
+    </section>
+
+    <!-- 8. CLASSES ABSTRAITES -->
+    <section class="section" id="abstraction">
+        <span class="section-tag">08</span>
+        <h2>Classes Abstraites</h2>
+        <p>Une classe abstraite définit une interface que les sous-classes <strong>doivent</strong> implémenter. On utilise le module <code>abc</code>.</p>
+
+        <pre data-lang="python"><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> <span class="cls">Vehicule</span>(ABC):
+    <span class="str">"""Classe abstraite — ne peut pas être instanciée directement."""</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, marque, vitesse_max):
+        self.marque = marque
+        self.vitesse_max = vitesse_max
+
+    @abstractmethod
+    <span class="kw">def</span> <span class="fn">se_deplacer</span>(self):
+        <span class="str">"""Méthode abstraite — DOIT être implémentée."""</span>
+        <span class="kw">pass</span>
+
+    @abstractmethod
+    <span class="kw">def</span> <span class="fn">faire_plein</span>(self):
+        <span class="kw">pass</span>
+
+    <span class="kw">def</span> <span class="fn">info</span>(self):
+        <span class="cm"># Méthode concrète — héritée directement</span>
+        <span class="kw">return</span> <span class="str">f"{self.marque} — {self.vitesse_max} km/h max"</span>
+
+<span class="kw">class</span> <span class="cls">Voiture</span>(<span class="cls">Vehicule</span>):
+    <span class="kw">def</span> <span class="fn">se_deplacer</span>(self):
+        <span class="kw">return</span> <span class="str">"🚗 Je roule sur la route"</span>
+    <span class="kw">def</span> <span class="fn">faire_plein</span>(self):
+        <span class="kw">return</span> <span class="str">"⛽ Je fais le plein d'essence"</span>
+
+<span class="kw">class</span> <span class="cls">Bateau</span>(<span class="cls">Vehicule</span>):
+    <span class="kw">def</span> <span class="fn">se_deplacer</span>(self):
+        <span class="kw">return</span> <span class="str">"⛵ Je navigue sur l'eau"</span>
+    <span class="kw">def</span> <span class="fn">faire_plein</span>(self):
+        <span class="kw">return</span> <span class="str">"🛢️ Je fais le plein de diesel"</span>
+
+<span class="cm"># Vehicule() → TypeError: Can't instantiate abstract class</span>
+voiture = <span class="cls">Voiture</span>(<span class="str">"Renault"</span>, <span class="num">180</span>)
+bateau  = <span class="cls">Bateau</span>(<span class="str">"Bénéteau"</span>, <span class="num">30</span>)
+
+<span class="kw">for</span> v <span class="kw">in</span> [voiture, bateau]:
+    <span class="fn">print</span>(v.<span class="fn">info</span>())
+    <span class="fn">print</span>(v.<span class="fn">se_deplacer</span>())</pre>
+    </section>
+
+    <!-- 9. EXEMPLE COMPLET -->
+    <section class="section" id="exemple-complet">
+        <span class="section-tag">09</span>
+        <h2>Exemple Complet — Système de Gestion</h2>
+        <p>Un exemple réaliste combinant tous les concepts : classes, héritage, encapsulation, polymorphisme et exceptions.</p>
+
+        <pre data-lang="python"><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+<span class="kw">class</span> <span class="cls">Personne</span>:
+    <span class="str">"""Classe de base pour toute personne."""</span>
+    _nb_personnes = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom, prenom, age):
+        <span class="kw">if</span> age &lt; <span class="num">0</span> <span class="kw">or</span> age &gt; <span class="num">120</span>:
+            <span class="kw">raise</span> ValueError(<span class="str">f"Âge invalide : {age}"</span>)
+        self._nom = nom
+        self._prenom = prenom
+        self._age = age
+        <span class="cls">Personne</span>._nb_personnes += <span class="num">1</span>
+
+    @<span class="fn">property</span>
+    <span class="kw">def</span> <span class="fn">nom_complet</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self._prenom} {self._nom}"</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="str">f"{self.nom_complet} ({self._age} ans)"</span>
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self):
+        <span class="kw">return</span> <span class="str">f"Personne('{self._nom}', '{self._prenom}', {self._age})"</span>
+
+<span class="kw">class</span> <span class="cls">Etudiant</span>(<span class="cls">Personne</span>):
+    <span class="str">"""Un étudiant avec notes et moyennes."""</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom, prenom, age, filiere):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(nom, prenom, age)
+        self.filiere = filiere
+        self.__notes = {}
+
+    <span class="kw">def</span> <span class="fn">ajouter_note</span>(self, matiere, note):
+        <span class="kw">if not</span> (<span class="num">0</span> &lt;= note &lt;= <span class="num">20</span>):
+            <span class="kw">raise</span> ValueError(<span class="str">f"Note invalide : {note} (doit être 0–20)"</span>)
+        self.__notes[matiere] = note
+
+    @<span class="fn">property</span>
+    <span class="kw">def</span> <span class="fn">moyenne</span>(self):
+        <span class="kw">if not</span> self.__notes:
+            <span class="kw">return</span> <span class="num">0</span>
+        <span class="kw">return</span> <span class="fn">sum</span>(self.__notes.values()) / <span class="fn">len</span>(self.__notes)
+
+    <span class="kw">def</span> <span class="fn">mention</span>(self):
+        m = self.moyenne
+        <span class="kw">if</span> m &gt;= <span class="num">16</span>: <span class="kw">return</span> <span class="str">"Très Bien"</span>
+        <span class="kw">elif</span> m &gt;= <span class="num">14</span>: <span class="kw">return</span> <span class="str">"Bien"</span>
+        <span class="kw">elif</span> m &gt;= <span class="num">12</span>: <span class="kw">return</span> <span class="str">"Assez Bien"</span>
+        <span class="kw">elif</span> m &gt;= <span class="num">10</span>: <span class="kw">return</span> <span class="str">"Passable"</span>
+        <span class="kw">else</span>: <span class="kw">return</span> <span class="str">"Insuffisant"</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="str">f"{super().__str__()} — {self.filiere} — Moy: {self.moyenne:.2f}/20"</span>
+
+<span class="cm"># Utilisation</span>
+etudiant = <span class="cls">Etudiant</span>(<span class="str">"Dupont"</span>, <span class="str">"Marie"</span>, <span class="num">20</span>, <span class="str">"Informatique"</span>)
+etudiant.<span class="fn">ajouter_note</span>(<span class="str">"Python"</span>, <span class="num">17</span>)
+etudiant.<span class="fn">ajouter_note</span>(<span class="str">"Maths"</span>, <span class="num">14</span>)
+etudiant.<span class="fn">ajouter_note</span>(<span class="str">"Réseau"</span>, <span class="num">16</span>)
+
+<span class="fn">print</span>(etudiant)
+<span class="fn">print</span>(<span class="str">f"Mention : {etudiant.mention()}"</span>)
+<span class="cm"># Marie Dupont (20 ans) — Informatique — Moy: 15.67/20</span>
+<span class="cm"># Mention : Bien</span></pre>
+    </section>
+
+    <!-- Navigation -->
+    <div style="display:flex; justify-content:space-between; margin-top:4rem; padding-top:2rem; border-top:1px solid var(--border);">
+        <a href="/exceptions/" style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← Exceptions</a>
+        <a href="/" style="color:var(--accent); text-decoration:none; font-size:0.9rem; font-weight:600;">← Retour à l'accueil</a>
+    </div>
+</div>
+{% endblock %}

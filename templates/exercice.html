@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% block title %}Exercice 7 — Simulation de Dés | PyLearn{% endblock %}
+{% block extra_css %}
+<style>
+.page-hero {
+    background: linear-gradient(135deg, rgba(108,99,255,0.15) 0%, transparent 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+}
+.page-hero .section-tag { justify-content: center; display: flex; }
+.page-hero h1 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1rem; }
+.page-hero p { color: var(--muted); max-width: 600px; margin: 0 auto; font-size: 1.05rem; }
+
+.content-wrapper { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+
+.math-box {
+    background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(255,101,132,0.05));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    margin: 2rem 0;
+}
+.math-formula {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    color: var(--accent);
+    margin: 0.5rem 0;
+}
+.math-box p { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+
+.step-list { list-style: none; padding: 0; }
+.step-list li {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.step-list li:last-child { border-bottom: none; }
+.step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: white;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 0.9rem;
+}
+.step-list li p { margin: 0; color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
+
+.result-table-wrap { overflow-x: auto; }
+.sim-result {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1rem; margin: 1.5rem 0;
+}
+.sim-cell {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem; text-align: center;
+}
+.sim-cell .n { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+.sim-cell .p { font-size: 0.85rem; color: var(--muted); }
+.sim-cell .v { font-family: 'DM Mono', monospace; font-size: 0.9rem; color: var(--accent3); margin-top: 0.3rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <span class="section-tag">🎲 Probabilités & Simulation</span>
+    <h1>Exercice 7 — Lancer de Dés</h1>
+    <p>Simulation probabiliste avec Python : calculer la probabilité d'obtenir deux dés identiques par la méthode de Monte Carlo.</p>
+</div>
+
+<div class="content-wrapper">
+
+    <!-- Énoncé -->
+    <section>
+        <span class="section-tag">📋 Énoncé</span>
+        <h2 style="font-size:1.6rem; margin-bottom:1rem;">Contexte du Problème</h2>
+        <p>On jette deux dés et on note le résultat de chaque dé. <strong>Quelle est la probabilité que les deux nombres obtenus soient égaux ?</strong></p>
+
+        <div class="math-box">
+            <div style="color:var(--muted); font-size:0.9rem; margin-bottom:0.5rem;">Résultat mathématique théorique</div>
+            <div class="math-formula">P = 6/36 = 1/6 ≈ 0.1667</div>
+            <p>Il y a 6 cas favorables (1-1, 2-2, 3-3, 4-4, 5-5, 6-6) sur 36 issues possibles (6 × 6)</p>
+        </div>
+
+        <div class="alert alert-info">
+            💡 <strong>Objectif :</strong> Vérifier ce résultat théorique par simulation numérique avec Python, en répétant l'expérience un grand nombre de fois.
+        </div>
+    </section>
+
+    <!-- Structure du projet -->
+    <section style="margin-top:3rem;">
+        <span class="section-tag">📁 Structure du Projet</span>
+        <h2 style="font-size:1.6rem; margin-bottom:1rem;">Organisation des Fichiers</h2>
+        <div class="card">
+            <pre data-lang="bash"><span class="cm"># Structure du projet</span>
+projet/
+├── <span class="str">generateur.py</span>     <span class="cm"># Module principal avec les 3 fonctions</span>
+└── <span class="str">main.py</span>           <span class="cm"># Script principal qui importe et utilise</span></pre>
+        </div>
+    </section>
+
+    <!-- generateur.py -->
+    <section style="margin-top:3rem;">
+        <span class="section-tag">📄 generateur.py</span>
+        <h2 style="font-size:1.6rem; margin-bottom:1rem;">Le Module Générateur</h2>
+        <p>Ce fichier contient trois fonctions essentielles :</p>
+
+        <!-- Fonction lancer_des -->
+        <div class="card" style="margin-top:2rem;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:1rem;">
+                <span class="badge badge-purple">Fonction 1</span>
+                <h3 style="margin:0;">lancer_des()</h3>
+            </div>
+            <p style="color:var(--muted); margin-bottom:1rem;">Simule le lancer simultané de deux dés à 6 faces. Retourne un tuple <code>(dé1, dé2)</code> avec des valeurs entre 1 et 6.</p>
+            <pre data-lang="python"><span class="kw">import</span> random
+
+<span class="kw">def</span> <span class="fn">lancer_des</span>():
+    <span class="str">"""
+    Simule le lancer de deux dés simultanément.
+    Retourne un tuple (de1, de2) avec valeurs entre 1 et 6.
+    """</span>
+    de1 = random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">6</span>)
+    de2 = random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">6</span>)
+    <span class="kw">return</span> (de1, de2)</pre>
+            <div class="alert alert-success" style="margin-top:1rem;">
+                ✅ <code>random.randint(1, 6)</code> génère un entier aléatoire entre 1 et 6 inclus — parfait pour simuler un dé.
+            </div>
+        </div>
+
+        <!-- Fonction test -->
+        <div class="card" style="margin-top:1.5rem;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:1rem;">
+                <span class="badge badge-blue">Fonction 2</span>
+                <h3 style="margin:0;">test(de1, de2)</h3>
+            </div>
+            <p style="color:var(--muted); margin-bottom:1rem;">Teste si les deux dés affichent le même résultat. Retourne <code>True</code> si égaux, <code>False</code> sinon.</p>
+            <pre data-lang="python"><span class="kw">def</span> <span class="fn">test</span>(de1, de2):
+    <span class="str">"""
+    Teste si les deux dés ont le même résultat.
+    Paramètres : de1, de2 (int) — valeurs des dés
+    Retourne : bool — True si égaux, False sinon
+    """</span>
+    <span class="kw">return</span> de1 == de2</pre>
+        </div>
+
+        <!-- Fonction simulation -->
+        <div class="card" style="margin-top:1.5rem;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:1rem;">
+                <span class="badge badge-green">Fonction 3</span>
+                <h3 style="margin:0;">simulation(n)</h3>
+            </div>
+            <p style="color:var(--muted); margin-bottom:1rem;">Répète l'expérience <code>n</code> fois et calcule la proportion de cas où les deux dés sont égaux.</p>
+            <pre data-lang="python"><span class="kw">def</span> <span class="fn">simulation</span>(n):
+    <span class="str">"""
+    Calcule la proportion d'expériences avec dés égaux.
+    Paramètre : n (int) — nombre d'expériences
+    Retourne  : float — proportion des égalités
+    """</span>
+    compteur = <span class="num">0</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(n):
+        de1, de2 = <span class="fn">lancer_des</span>()
+        <span class="kw">if</span> <span class="fn">test</span>(de1, de2):
+            compteur += <span class="num">1</span>
+    <span class="kw">return</span> compteur / n</pre>
+        </div>
+
+        <!-- Fichier complet -->
+        <h3 style="margin-top:2rem; font-family:'Syne',sans-serif;">📄 Fichier generateur.py complet :</h3>
+        <pre data-lang="python"><span class="cm"># generateur.py — Module de simulation de dés</span>
+<span class="kw">import</span> random
+
+<span class="kw">def</span> <span class="fn">lancer_des</span>():
+    <span class="str">"""Simule le lancer de deux dés (valeurs 1 à 6)."""</span>
+    de1 = random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">6</span>)
+    de2 = random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">6</span>)
+    <span class="kw">return</span> (de1, de2)
+
+<span class="kw">def</span> <span class="fn">test</span>(de1, de2):
+    <span class="str">"""Retourne True si les deux dés sont égaux."""</span>
+    <span class="kw">return</span> de1 == de2
+
+<span class="kw">def</span> <span class="fn">simulation</span>(n):
+    <span class="str">"""Calcule la proportion d'égalités sur n expériences."""</span>
+    compteur = <span class="num">0</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(n):
+        de1, de2 = <span class="fn">lancer_des</span>()
+        <span class="kw">if</span> <span class="fn">test</span>(de1, de2):
+            compteur += <span class="num">1</span>
+    <span class="kw">return</span> compteur / n</pre>
+    </section>
+
+    <!-- main.py -->
+    <section style="margin-top:3rem;">
+        <span class="section-tag">📄 main.py</span>
+        <h2 style="font-size:1.6rem; margin-bottom:1rem;">Le Script Principal</h2>
+
+        <h3 style="font-family:'Syne',sans-serif; margin-bottom:0.75rem;">1. Afficher 10 lancers :</h3>
+        <pre data-lang="python"><span class="kw">from</span> generateur <span class="kw">import</span> lancer_des, test, simulation
+
+<span class="cm"># 1. Résultat de 10 expériences</span>
+<span class="fn">print</span>(<span class="str">"=== 10 Lancers de Dés ==="</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    de1, de2 = <span class="fn">lancer_des</span>()
+    <span class="fn">print</span>(<span class="str">f"Lancer {i+1}: Dé1={de1}, Dé2={de2}"</span>)</pre>
+
+        <h3 style="font-family:'Syne',sans-serif; margin:1.5rem 0 0.75rem;">2. Tester 10 expériences :</h3>
+        <pre data-lang="python"><span class="cm"># 2. Tester si les dés sont égaux pour 10 expériences</span>
+<span class="fn">print</span>(<span class="str">"\n=== Test d'Égalité (10 expériences) ==="</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    de1, de2 = <span class="fn">lancer_des</span>()
+    egal = <span class="fn">test</span>(de1, de2)
+    <span class="fn">print</span>(<span class="str">f"Lancer {i+1}: {de1} et {de2} → Égaux: {egal}"</span>)</pre>
+
+        <h3 style="font-family:'Syne',sans-serif; margin:1.5rem 0 0.75rem;">3. Calculer les probabilités :</h3>
+        <pre data-lang="python"><span class="cm"># 3. Calculer la probabilité pour différents N</span>
+<span class="fn">print</span>(<span class="str">"\n=== Probabilités par Nombre d'Expériences ==="</span>)
+experiences = [<span class="num">1</span>, <span class="num">10</span>, <span class="num">20</span>, <span class="num">100</span>, <span class="num">1000</span>, <span class="num">5000</span>, <span class="num">10000</span>, <span class="num">100000</span>]
+<span class="kw">for</span> n <span class="kw">in</span> experiences:
+    prob = <span class="fn">simulation</span>(n)
+    <span class="fn">print</span>(<span class="str">f"n={n:>7} → Probabilité estimée = {prob:.4f}"</span>)</pre>
+
+        <h3 style="font-family:'Syne',sans-serif; margin:2rem 0 1rem;">📄 Fichier main.py complet :</h3>
+        <pre data-lang="python"><span class="cm"># main.py — Script principal</span>
+<span class="kw">from</span> generateur <span class="kw">import</span> lancer_des, test, simulation
+
+<span class="cm"># 1. Afficher le résultat de 10 expériences</span>
+<span class="fn">print</span>(<span class="str">"=== 10 Lancers de Dés ==="</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    de1, de2 = <span class="fn">lancer_des</span>()
+    <span class="fn">print</span>(<span class="str">f"Lancer {i+1}: Dé1={de1}, Dé2={de2}"</span>)
+
+<span class="cm"># 2. Tester si les deux dés sont égaux</span>
+<span class="fn">print</span>(<span class="str">"\n=== Test d'Égalité (10 expériences) ==="</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    de1, de2 = <span class="fn">lancer_des</span>()
+    egal = <span class="fn">test</span>(de1, de2)
+    <span class="fn">print</span>(<span class="str">f"Lancer {i+1}: {de1} et {de2} → Égaux: {egal}"</span>)
+
+<span class="cm"># 3. Calculer les probabilités</span>
+<span class="fn">print</span>(<span class="str">"\n=== Probabilités par Nombre d'Expériences ==="</span>)
+experiences = [<span class="num">1</span>, <span class="num">10</span>, <span class="num">20</span>, <span class="num">100</span>, <span class="num">1000</span>, <span class="num">5000</span>, <span class="num">10000</span>, <span class="num">100000</span>]
+<span class="kw">for</span> n <span class="kw">in</span> experiences:
+    prob = <span class="fn">simulation</span>(n)
+    <span class="fn">print</span>(<span class="str">f"n={n:>7} → Probabilité estimée = {prob:.4f}"</span>)</pre>
+    </section>
+
+    <!-- Résultats attendus -->
+    <section style="margin-top:3rem;">
+        <span class="section-tag">📊 Résultats Attendus</span>
+        <h2 style="font-size:1.6rem; margin-bottom:1rem;">Convergence vers 0.1667</h2>
+        <p style="color:var(--muted); margin-bottom:1.5rem;">Plus n est grand, plus la probabilité estimée se rapproche de la valeur théorique <strong>1/6 ≈ 0.1667</strong> :</p>
+        <div class="sim-result">
+            <div class="sim-cell"><div class="n">n=1</div><div class="p">1 expérience</div><div class="v">≈ 0 ou 1</div></div>
+            <div class="sim-cell"><div class="n">n=10</div><div class="p">10 exp.</div><div class="v">≈ 0.1–0.3</div></div>
+            <div class="sim-cell"><div class="n">n=100</div><div class="p">100 exp.</div><div class="v">≈ 0.12–0.22</div></div>
+            <div class="sim-cell"><div class="n">n=1000</div><div class="p">1 000 exp.</div><div class="v">≈ 0.155–0.180</div></div>
+            <div class="sim-cell"><div class="n">n=5000</div><div class="p">5 000 exp.</div><div class="v">≈ 0.162–0.172</div></div>
+            <div class="sim-cell"><div class="n">n=10000</div><div class="p">10 000 exp.</div><div class="v">≈ 0.165–0.169</div></div>
+            <div class="sim-cell"><div class="n">n=100000</div><div class="p">100 000 exp.</div><div class="v">≈ 0.166–0.167</div></div>
+        </div>
+        <div class="alert alert-success">
+            🎯 <strong>Loi des grands nombres :</strong> À mesure que n augmente, la fréquence observée converge vers la probabilité théorique P = 1/6 ≈ 0.1667. C'est le principe de la simulation de Monte Carlo.
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <div style="display:flex; justify-content:space-between; margin-top:4rem; padding-top:2rem; border-top:1px solid var(--border);">
+        <a href="/" style="color:var(--muted); text-decoration:none; display:flex; align-items:center; gap:8px; font-size:0.9rem;">← Accueil</a>
+        <a href="/exceptions/" style="color:var(--accent); text-decoration:none; display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:600;">Gestion des Exceptions →</a>
+    </div>
+</div>
+{% endblock %}

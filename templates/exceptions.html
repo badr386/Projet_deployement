@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Exceptions Python | PyLearn{% endblock %}
+{% block extra_css %}
+<style>
+.page-hero {
+    background: linear-gradient(135deg, rgba(251,146,60,0.12) 0%, transparent 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 2rem 3rem; text-align: center;
+}
+.page-hero h1 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1rem; }
+.page-hero h1 em { font-style:normal; color: #fb923c; }
+.page-hero p { color:var(--muted); max-width:600px; margin:0 auto; font-size:1.05rem; }
+.content-wrapper { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+.toc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem;
+    margin-bottom: 3rem;
+}
+.toc h4 { font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.toc ol { padding-left: 1.5rem; }
+.toc li { margin: 0.4rem 0; }
+.toc a { color: var(--accent); text-decoration:none; font-size:0.9rem; }
+.toc a:hover { text-decoration:underline; }
+.section { margin-top: 4rem; }
+.section h2 { font-size:1.8rem; margin-bottom:0.5rem; padding-top:1rem; }
+.section h3 { font-size:1.2rem; margin:2rem 0 0.75rem; color: var(--text); font-family:'Syne',sans-serif; }
+.exc-hier {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin: 1.5rem 0;
+}
+.exc-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem;
+    border-left: 3px solid var(--col);
+}
+.exc-box h4 { font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--col); margin-bottom:0.4rem; }
+.exc-box p { font-size:0.8rem; color:var(--muted); margin:0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <span class="section-tag" style="justify-content:center; display:flex; color:#fb923c;">⚡ Documentation Complète</span>
+    <h1>Gestion des <em>Exceptions</em> Python</h1>
+    <p>Apprenez à gérer les erreurs élégamment avec <code>try</code>, <code>except</code>, <code>else</code>, <code>finally</code> et les exceptions personnalisées.</p>
+</div>
+
+<div class="content-wrapper">
+    <div class="toc">
+        <h4>📚 Table des Matières</h4>
+        <ol>
+            <li><a href="#intro">Introduction aux exceptions</a></li>
+            <li><a href="#try-except">Structure try / except</a></li>
+            <li><a href="#multiple">Capturer plusieurs exceptions</a></li>
+            <li><a href="#else-finally">Blocs else et finally</a></li>
+            <li><a href="#exceptions-builtin">Exceptions intégrées Python</a></li>
+            <li><a href="#raise">Lever une exception avec raise</a></li>
+            <li><a href="#custom">Exceptions personnalisées</a></li>
+            <li><a href="#best-practices">Bonnes pratiques</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. INTRODUCTION -->
+    <section class="section" id="intro">
+        <span class="section-tag">01</span>
+        <h2>Introduction aux Exceptions</h2>
+        <p>Une <strong>exception</strong> est une erreur qui survient pendant l'exécution d'un programme. Sans gestion des exceptions, ces erreurs font planter le programme. Python fournit un mécanisme puissant pour les capturer et les traiter.</p>
+
+        <div class="alert alert-warn">
+            ⚠️ <strong>Sans gestion des exceptions</strong>, une erreur arrête immédiatement l'exécution du programme.
+        </div>
+
+        <h3>Exemple sans gestion (programme qui plante) :</h3>
+        <pre data-lang="python"><span class="cm"># Ce code va lever une ZeroDivisionError et arrêter le programme</span>
+a = <span class="num">10</span>
+b = <span class="num">0</span>
+resultat = a / b  <span class="cm"># 💥 ZeroDivisionError: division by zero</span>
+<span class="fn">print</span>(<span class="str">"Ce message ne s'affichera jamais"</span>)</pre>
+
+        <h3>Exemple avec gestion (programme robuste) :</h3>
+        <pre data-lang="python"><span class="cm"># Avec try/except, on gère l'erreur gracieusement</span>
+a = <span class="num">10</span>
+b = <span class="num">0</span>
+<span class="kw">try</span>:
+    resultat = a / b
+    <span class="fn">print</span>(<span class="str">f"Résultat : {resultat}"</span>)
+<span class="kw">except</span> ZeroDivisionError:
+    <span class="fn">print</span>(<span class="str">"❌ Erreur : division par zéro impossible !"</span>)
+<span class="fn">print</span>(<span class="str">"✅ Le programme continue normalement"</span>)</pre>
+
+        <div class="alert alert-success">
+            ✅ <strong>Sortie :</strong><br>
+            ❌ Erreur : division par zéro impossible !<br>
+            ✅ Le programme continue normalement
+        </div>
+    </section>
+
+    <!-- 2. TRY/EXCEPT -->
+    <section class="section" id="try-except">
+        <span class="section-tag">02</span>
+        <h2>Structure try / except</h2>
+        <p>C'est la structure fondamentale de la gestion des exceptions. Le code à risque va dans le bloc <code>try</code>, et la réponse à l'erreur dans le bloc <code>except</code>.</p>
+
+        <pre data-lang="python"><span class="kw">try</span>:
+    <span class="cm"># Code qui peut lever une exception</span>
+    code_risque()
+<span class="kw">except</span> TypeException:
+    <span class="cm"># Code exécuté si l'exception survient</span>
+    gerer_erreur()</pre>
+
+        <h3>Exemple — Lecture d'un entier :</h3>
+        <pre data-lang="python"><span class="kw">def</span> <span class="fn">lire_entier</span>(prompt):
+    <span class="kw">try</span>:
+        valeur = <span class="fn">int</span>(<span class="fn">input</span>(prompt))
+        <span class="kw">return</span> valeur
+    <span class="kw">except</span> ValueError:
+        <span class="fn">print</span>(<span class="str">"❌ Veuillez entrer un nombre entier valide."</span>)
+        <span class="kw">return None</span>
+
+age = <span class="fn">lire_entier</span>(<span class="str">"Entrez votre âge : "</span>)
+<span class="cm"># Entrée "abc" → ❌ Veuillez entrer un nombre entier valide.</span>
+<span class="cm"># Entrée "25"  → age = 25</span></pre>
+
+        <h3>Capturer l'objet exception :</h3>
+        <pre data-lang="python"><span class="kw">try</span>:
+    fichier = <span class="fn">open</span>(<span class="str">"inexistant.txt"</span>, <span class="str">"r"</span>)
+<span class="kw">except</span> FileNotFoundError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Erreur : {e}"</span>)
+    <span class="cm"># Sortie: Erreur : [Errno 2] No such file or directory: 'inexistant.txt'</span></pre>
+    </section>
+
+    <!-- 3. MULTIPLE EXCEPT -->
+    <section class="section" id="multiple">
+        <span class="section-tag">03</span>
+        <h2>Capturer Plusieurs Exceptions</h2>
+        <p>On peut avoir plusieurs blocs <code>except</code> pour gérer différents types d'erreurs, ou les regrouper dans un tuple.</p>
+
+        <h3>Plusieurs blocs except :</h3>
+        <pre data-lang="python"><span class="kw">def</span> <span class="fn">diviser</span>(a, b):
+    <span class="kw">try</span>:
+        a = <span class="fn">int</span>(a)   <span class="cm"># peut lever ValueError</span>
+        b = <span class="fn">int</span>(b)   <span class="cm"># peut lever ValueError</span>
+        <span class="kw">return</span> a / b  <span class="cm"># peut lever ZeroDivisionError</span>
+    <span class="kw">except</span> ValueError:
+        <span class="fn">print</span>(<span class="str">"❌ Les paramètres doivent être des nombres"</span>)
+        <span class="kw">return None</span>
+    <span class="kw">except</span> ZeroDivisionError:
+        <span class="fn">print</span>(<span class="str">"❌ Impossible de diviser par zéro"</span>)
+        <span class="kw">return None</span>
+
+<span class="fn">diviser</span>(<span class="str">"abc"</span>, <span class="num">5</span>)   <span class="cm"># → ❌ Les paramètres doivent être des nombres</span>
+<span class="fn">diviser</span>(<span class="num">10</span>, <span class="num">0</span>)     <span class="cm"># → ❌ Impossible de diviser par zéro</span>
+<span class="fn">diviser</span>(<span class="num">10</span>, <span class="num">2</span>)     <span class="cm"># → 5.0</span></pre>
+
+        <h3>Grouper plusieurs exceptions :</h3>
+        <pre data-lang="python"><span class="kw">try</span>:
+    resultat = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Nombre : "</span>)) / <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Diviseur : "</span>))
+<span class="kw">except</span> (ValueError, ZeroDivisionError) <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"❌ Erreur : {e}"</span>)
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"❌ Erreur inattendue : {e}"</span>)</pre>
+
+        <div class="alert alert-warn">
+            ⚠️ <strong>Ordre important :</strong> Les exceptions plus spécifiques doivent toujours venir <em>avant</em> les exceptions plus générales. <code>Exception</code> doit être en dernier !
+        </div>
+    </section>
+
+    <!-- 4. ELSE ET FINALLY -->
+    <section class="section" id="else-finally">
+        <span class="section-tag">04</span>
+        <h2>Blocs else et finally</h2>
+
+        <h3>Le bloc <code>else</code> :</h3>
+        <p>Le bloc <code>else</code> s'exécute <strong>uniquement si aucune exception</strong> n'a été levée dans le bloc <code>try</code>.</p>
+        <pre data-lang="python"><span class="kw">try</span>:
+    fichier = <span class="fn">open</span>(<span class="str">"data.txt"</span>, <span class="str">"r"</span>)
+<span class="kw">except</span> FileNotFoundError:
+    <span class="fn">print</span>(<span class="str">"❌ Fichier introuvable"</span>)
+<span class="kw">else</span>:
+    <span class="cm"># S'exécute seulement si open() a réussi</span>
+    contenu = fichier.<span class="fn">read</span>()
+    <span class="fn">print</span>(<span class="str">f"✅ Lu {len(contenu)} caractères"</span>)
+    fichier.<span class="fn">close</span>()</pre>
+
+        <h3>Le bloc <code>finally</code> :</h3>
+        <p>Le bloc <code>finally</code> s'exécute <strong>toujours</strong>, qu'une exception soit levée ou non. Idéal pour libérer des ressources.</p>
+        <pre data-lang="python">fichier = <span class="kw">None</span>
+<span class="kw">try</span>:
+    fichier = <span class="fn">open</span>(<span class="str">"data.txt"</span>, <span class="str">"r"</span>)
+    contenu = fichier.<span class="fn">read</span>()
+    <span class="fn">print</span>(contenu)
+<span class="kw">except</span> FileNotFoundError:
+    <span class="fn">print</span>(<span class="str">"❌ Fichier introuvable"</span>)
+<span class="kw">finally</span>:
+    <span class="cm"># S'exécute TOUJOURS — même si une exception est levée</span>
+    <span class="kw">if</span> fichier:
+        fichier.<span class="fn">close</span>()
+        <span class="fn">print</span>(<span class="str">"📁 Fichier fermé proprement"</span>)</pre>
+
+        <h3>Structure complète try/except/else/finally :</h3>
+        <pre data-lang="python"><span class="kw">try</span>:
+    resultat = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Entrez un nombre : "</span>))
+    quotient = <span class="num">100</span> / resultat
+<span class="kw">except</span> ValueError:
+    <span class="fn">print</span>(<span class="str">"❌ Ce n'est pas un entier"</span>)
+<span class="kw">except</span> ZeroDivisionError:
+    <span class="fn">print</span>(<span class="str">"❌ Division par zéro"</span>)
+<span class="kw">else</span>:
+    <span class="cm"># Exécuté si aucune exception</span>
+    <span class="fn">print</span>(<span class="str">f"✅ 100 / {resultat} = {quotient:.2f}"</span>)
+<span class="kw">finally</span>:
+    <span class="cm"># Exécuté TOUJOURS</span>
+    <span class="fn">print</span>(<span class="str">"🔄 Fin du traitement"</span>)</pre>
+    </section>
+
+    <!-- 5. EXCEPTIONS INTÉGRÉES -->
+    <section class="section" id="exceptions-builtin">
+        <span class="section-tag">05</span>
+        <h2>Exceptions Intégrées Python</h2>
+        <p>Python dispose d'une hiérarchie d'exceptions prédéfinies. Voici les plus courantes :</p>
+
+        <div class="exc-hier">
+            <div class="exc-box" style="--col:#f472b6;">
+                <h4>ValueError</h4>
+                <p>Valeur invalide pour une opération. Ex: <code>int("abc")</code></p>
+            </div>
+            <div class="exc-box" style="--col:#fb923c;">
+                <h4>TypeError</h4>
+                <p>Mauvais type de données. Ex: <code>"a" + 1</code></p>
+            </div>
+            <div class="exc-box" style="--col:#60a5fa;">
+                <h4>ZeroDivisionError</h4>
+                <p>Division par zéro. Ex: <code>10 / 0</code></p>
+            </div>
+            <div class="exc-box" style="--col:#34d399;">
+                <h4>IndexError</h4>
+                <p>Index hors limites. Ex: <code>liste[10]</code> si len < 10</p>
+            </div>
+            <div class="exc-box" style="--col:#a78bfa;">
+                <h4>KeyError</h4>
+                <p>Clé absente dans un dict. Ex: <code>d["clé"]</code></p>
+            </div>
+            <div class="exc-box" style="--col:#fbbf24;">
+                <h4>FileNotFoundError</h4>
+                <p>Fichier inexistant. Ex: <code>open("x.txt")</code></p>
+            </div>
+            <div class="exc-box" style="--col:#f87171;">
+                <h4>AttributeError</h4>
+                <p>Attribut inexistant. Ex: <code>None.split()</code></p>
+            </div>
+            <div class="exc-box" style="--col:#67e8f9;">
+                <h4>NameError</h4>
+                <p>Variable non définie. Ex: <code>print(x)</code> sans déclarer x</p>
+            </div>
+        </div>
+
+        <h3>Exemples pratiques :</h3>
+        <pre data-lang="python"><span class="cm"># KeyError</span>
+dico = {<span class="str">"nom"</span>: <span class="str">"Alice"</span>}
+<span class="kw">try</span>:
+    age = dico[<span class="str">"age"</span>]
+<span class="kw">except</span> KeyError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Clé manquante : {e}"</span>)  <span class="cm"># Clé manquante : 'age'</span>
+
+<span class="cm"># IndexError</span>
+liste = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="kw">try</span>:
+    elem = liste[<span class="num">10</span>]
+<span class="kw">except</span> IndexError:
+    <span class="fn">print</span>(<span class="str">"Index hors limites !"</span>)
+
+<span class="cm"># TypeError</span>
+<span class="kw">try</span>:
+    resultat = <span class="str">"âge"</span> + <span class="num">25</span>
+<span class="kw">except</span> TypeError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Erreur de type : {e}"</span>)</pre>
+    </section>
+
+    <!-- 6. RAISE -->
+    <section class="section" id="raise">
+        <span class="section-tag">06</span>
+        <h2>Lever une Exception avec raise</h2>
+        <p>On peut lever intentionnellement une exception avec le mot-clé <code>raise</code> pour signaler qu'une condition d'erreur a été détectée.</p>
+
+        <h3>Lever une exception simple :</h3>
+        <pre data-lang="python"><span class="kw">def</span> <span class="fn">diviser</span>(a, b):
+    <span class="kw">if</span> b == <span class="num">0</span>:
+        <span class="kw">raise</span> ValueError(<span class="str">"Le diviseur ne peut pas être zéro"</span>)
+    <span class="kw">return</span> a / b
+
+<span class="kw">try</span>:
+    <span class="fn">diviser</span>(<span class="num">10</span>, <span class="num">0</span>)
+<span class="kw">except</span> ValueError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"❌ {e}"</span>)  <span class="cm"># ❌ Le diviseur ne peut pas être zéro</span></pre>
+
+        <h3>Valider des paramètres avec raise :</h3>
+        <pre data-lang="python"><span class="kw">def</span> <span class="fn">creer_utilisateur</span>(nom, age):
+    <span class="kw">if not</span> <span class="fn">isinstance</span>(nom, <span class="fn">str</span>) <span class="kw">or not</span> nom.<span class="fn">strip</span>():
+        <span class="kw">raise</span> TypeError(<span class="str">"Le nom doit être une chaîne non vide"</span>)
+    <span class="kw">if not</span> <span class="fn">isinstance</span>(age, <span class="fn">int</span>) <span class="kw">or</span> age &lt; <span class="num">0</span> <span class="kw">or</span> age &gt; <span class="num">150</span>:
+        <span class="kw">raise</span> ValueError(<span class="str">f"L'âge {age} est invalide (doit être entre 0 et 150)"</span>)
+    <span class="kw">return</span> {<span class="str">"nom"</span>: nom, <span class="str">"age"</span>: age}
+
+<span class="kw">try</span>:
+    user = <span class="fn">creer_utilisateur</span>(<span class="str">"Alice"</span>, <span class="num">200</span>)
+<span class="kw">except</span> ValueError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Erreur : {e}"</span>)  <span class="cm"># Erreur : L'âge 200 est invalide</span></pre>
+
+        <h3>Re-lever une exception :</h3>
+        <pre data-lang="python"><span class="kw">def</span> <span class="fn">charger_config</span>(fichier):
+    <span class="kw">try</span>:
+        <span class="kw">with</span> <span class="fn">open</span>(fichier) <span class="kw">as</span> f:
+            <span class="kw">return</span> f.<span class="fn">read</span>()
+    <span class="kw">except</span> FileNotFoundError:
+        <span class="fn">print</span>(<span class="str">f"Config introuvable : {fichier}"</span>)
+        <span class="kw">raise</span>  <span class="cm"># Re-lève l'exception pour que l'appelant la gère aussi</span></pre>
+    </section>
+
+    <!-- 7. EXCEPTIONS PERSONNALISÉES -->
+    <section class="section" id="custom">
+        <span class="section-tag">07</span>
+        <h2>Exceptions Personnalisées</h2>
+        <p>On peut créer ses propres exceptions en héritant de la classe <code>Exception</code>. C'est utile pour des erreurs spécifiques à votre application.</p>
+
+        <h3>Créer une exception simple :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">MonErreur</span>(Exception):
+    <span class="str">"""Exception personnalisée de base."""</span>
+    <span class="kw">pass</span>
+
+<span class="kw">try</span>:
+    <span class="kw">raise</span> <span class="cls">MonErreur</span>(<span class="str">"Quelque chose a mal tourné"</span>)
+<span class="kw">except</span> <span class="cls">MonErreur</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"❌ MonErreur : {e}"</span>)</pre>
+
+        <h3>Exception avec attributs personnalisés :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">ErreurAge</span>(ValueError):
+    <span class="str">"""Levée quand l'âge fourni est invalide."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, age, message=<span class="str">""</span>):
+        self.age = age
+        self.message = message <span class="kw">or</span> <span class="str">f"L'âge {age} est invalide"</span>
+        <span class="fn">super</span>().<span class="fn">__init__</span>(self.message)
+
+<span class="kw">class</span> <span class="cls">ErreurNom</span>(ValueError):
+    <span class="str">"""Levée quand le nom fourni est invalide."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nom):
+        self.nom = nom
+        <span class="fn">super</span>().<span class="fn">__init__</span>(<span class="str">f"Le nom '{nom}' est invalide"</span>)
+
+<span class="kw">def</span> <span class="fn">valider_personne</span>(nom, age):
+    <span class="kw">if not</span> nom <span class="kw">or not</span> nom.<span class="fn">isalpha</span>():
+        <span class="kw">raise</span> <span class="cls">ErreurNom</span>(nom)
+    <span class="kw">if</span> age &lt; <span class="num">0</span> <span class="kw">or</span> age &gt; <span class="num">150</span>:
+        <span class="kw">raise</span> <span class="cls">ErreurAge</span>(age)
+    <span class="kw">return True</span>
+
+<span class="kw">try</span>:
+    <span class="fn">valider_personne</span>(<span class="str">"Alice"</span>, <span class="num">-5</span>)
+<span class="kw">except</span> <span class="cls">ErreurAge</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Age invalide : {e.age}"</span>)  <span class="cm"># Age invalide : -5</span>
+<span class="kw">except</span> <span class="cls">ErreurNom</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Nom invalide : {e.nom}"</span>)</pre>
+
+        <h3>Hiérarchie d'exceptions métier :</h3>
+        <pre data-lang="python"><span class="kw">class</span> <span class="cls">AppError</span>(Exception):
+    <span class="str">"""Exception de base de l'application."""</span>
+    <span class="kw">pass</span>
+
+<span class="kw">class</span> <span class="cls">DatabaseError</span>(<span class="cls">AppError</span>):
+    <span class="str">"""Erreur de base de données."""</span>
+    <span class="kw">pass</span>
+
+<span class="kw">class</span> <span class="cls">AuthError</span>(<span class="cls">AppError</span>):
+    <span class="str">"""Erreur d'authentification."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, utilisateur):
+        self.utilisateur = utilisateur
+        <span class="fn">super</span>().<span class="fn">__init__</span>(<span class="str">f"Accès refusé pour '{utilisateur}'"</span>)
+
+<span class="cm"># On peut capturer toutes les erreurs de l'app en une seule fois</span>
+<span class="kw">try</span>:
+    <span class="kw">raise</span> <span class="cls">AuthError</span>(<span class="str">"hacker"</span>)
+<span class="kw">except</span> <span class="cls">AppError</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">f"Erreur applicative : {e}"</span>)</pre>
+    </section>
+
+    <!-- 8. BONNES PRATIQUES -->
+    <section class="section" id="best-practices">
+        <span class="section-tag">08</span>
+        <h2>Bonnes Pratiques</h2>
+
+        <div class="card">
+            <h3>✅ À faire</h3>
+            <ul style="color:var(--muted); padding-left:1.5rem; line-height:2.2;">
+                <li>Capturer les exceptions <strong>spécifiques</strong> plutôt que génériques</li>
+                <li>Toujours fermer les ressources dans <code>finally</code> ou utiliser <code>with</code></li>
+                <li>Inclure un message descriptif dans vos exceptions</li>
+                <li>Créer des exceptions personnalisées pour votre domaine métier</li>
+                <li>Logger les exceptions pour faciliter le débogage</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>❌ À éviter</h3>
+            <ul style="color:var(--muted); padding-left:1.5rem; line-height:2.2;">
+                <li>Ne jamais utiliser <code>except:</code> nu (sans type d'exception)</li>
+                <li>Éviter de capturer <code>Exception</code> sans re-lever ou logger</li>
+                <li>Ne pas ignorer silencieusement les exceptions avec <code>pass</code></li>
+                <li>Éviter les blocs <code>try</code> trop larges — cibler le code risqué</li>
+            </ul>
+        </div>
+
+        <h3>✅ Le gestionnaire de contexte (recommandé) :</h3>
+        <pre data-lang="python"><span class="cm"># ✅ Meilleure pratique pour les fichiers</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"data.txt"</span>, <span class="str">"r"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    contenu = f.<span class="fn">read</span>()
+<span class="cm"># Le fichier est automatiquement fermé même si une exception est levée</span>
+
+<span class="cm"># ❌ À éviter</span>
+f = <span class="fn">open</span>(<span class="str">"data.txt"</span>)
+contenu = f.<span class="fn">read</span>()  <span class="cm"># Si ça plante, f.close() n'est jamais appelé !</span>
+f.<span class="fn">close</span>()</pre>
+
+        <h3>Exemple complet — Application robuste :</h3>
+        <pre data-lang="python"><span class="kw">import</span> logging
+
+logging.<span class="fn">basicConfig</span>(level=logging.INFO)
+
+<span class="kw">def</span> <span class="fn">lire_note</span>(fichier, etudiant):
+    <span class="str">"""Lit la note d'un étudiant depuis un fichier JSON."""</span>
+    <span class="kw">try</span>:
+        <span class="kw">with</span> <span class="fn">open</span>(fichier, <span class="str">"r"</span>) <span class="kw">as</span> f:
+            <span class="kw">import</span> json
+            data = json.<span class="fn">load</span>(f)
+            note = data[etudiant]
+            <span class="kw">if not</span> (<span class="num">0</span> &lt;= note &lt;= <span class="num">20</span>):
+                <span class="kw">raise</span> ValueError(<span class="str">f"Note invalide : {note}"</span>)
+            <span class="kw">return</span> note
+    <span class="kw">except</span> FileNotFoundError:
+        logging.<span class="fn">error</span>(<span class="str">f"Fichier '{fichier}' introuvable"</span>)
+    <span class="kw">except</span> KeyError:
+        logging.<span class="fn">error</span>(<span class="str">f"Étudiant '{etudiant}' absent du fichier"</span>)
+    <span class="kw">except</span> (json.JSONDecodeError, ValueError) <span class="kw">as</span> e:
+        logging.<span class="fn">error</span>(<span class="str">f"Données corrompues : {e}"</span>)
+    <span class="kw">return None</span></pre>
+    </section>
+
+    <!-- Navigation -->
+    <div style="display:flex; justify-content:space-between; margin-top:4rem; padding-top:2rem; border-top:1px solid var(--border);">
+        <a href="/exercice/" style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← Exercice 7</a>
+        <a href="/poo/" style="color:var(--accent); text-decoration:none; font-size:0.9rem; font-weight:600;">Programmation Orientée Objet →</a>
+    </div>
+</div>
+{% endblock %}
